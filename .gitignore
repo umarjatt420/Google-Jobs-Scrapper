@@ -1,0 +1,53 @@
+# -------------------------------
+# Python
+# -------------------------------
+__pycache__/
+*.py[cod]
+*.pyo
+*.so
+*.egg
+*.egg-info/
+.eggs/
+dist/
+build/
+*.log
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# Jupyter notebooks
+.ipynb_checkpoints
+
+# -------------------------------
+# Playwright
+# -------------------------------
+# Test results
+test-results/
+playwright-report/
+blob-report/
+trace.zip
+trace/
+*.webm
+
+# Browser binaries (if installed via Playwright)
+.playwright/
+
+# -------------------------------
+# Credentials & Sensitive Data
+# -------------------------------
+creds/
+*.pickle
+*.pkl
+*.pem
+*.key
+*.crt
+
+# -------------------------------
+# System Files
+# -------------------------------
+.DS_Store
+Thumbs.db
