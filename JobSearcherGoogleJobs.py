@@ -43,6 +43,7 @@ async def start_requests():
     global country_location
     global job_title
     global category
+    global url_count
     for location in LOCATIONS:
         country_location=location
         for title in NON_TECHNICAL_JOB_TITLES:
@@ -50,14 +51,17 @@ async def start_requests():
             job_title=title
             main_url = SITE_URL_DAY.format(job_title=title, location=location)
             await scrape_jobs(main_url)
+        print(f'Total Number of Jobs > Non Technical {url_count}')
         create_sheet()
         jobs_data.clear()
+        url_count=0
 
         for title in TECHNICAL_JOBS_TITLES:
             category='Technical'
             job_title=title
             main_url = SITE_URL_DAY.format(job_title=title, location=location)
             await scrape_jobs(main_url)
+        print(f'Total Number of Jobs > Technical {url_count}')
         create_sheet()
         jobs_data.clear()
 
@@ -66,10 +70,6 @@ async def scrape_jobs(start_url):
     
 
     async with async_playwright() as p:
-        url_count += 1
-        # if url_count % 10 == 0:
-        #     print("♻ Waiting for Chrome WebDriver to establish a fresh session and prevent tab crashes...")
-        #     time.sleep(20)
 
         chrome_path = shutil.which("google-chrome") or shutil.which("chromium") or shutil.which("chrome")
 
@@ -91,11 +91,9 @@ async def scrape_jobs(start_url):
                 "Description":'',
                 "Location":f'{'US Jobs' if 'United+States' in country_location else 'UK Jobs'}',
                 "Company Name":'',
-                "Platform URL":'',
-                "Website":''})
+                "Platform URL":''})
 
         await scroll_to_bottom(page, pause_time=2)
-        #await page.wait_for_timeout(3000)
         await page.wait_for_selector('div.main div[role="main"]', state="attached")
             
         listing_url = await page.locator(
@@ -141,12 +139,7 @@ async def scrape_jobs(start_url):
                     'div.AQyBn div:not([aria-hidden]) div[jsname="H9tDt"] div.gwBWYe div[role="list"] span[jsname="m3CPue"] a'
                     ).evaluate_all("elements => elements.map(el => el.href)")
 
-                # site = await page.locator(
-                #     'div.AQyBn div:not([aria-hidden]) div[jsname="H9tDt"] '
-                #     'c-wiz.KC5Y9 a'
-                #     ).get_attribute("href")
-
-                time_filter = 'hours ago' or 'hour ago' in time_stamp
+                time_filter = 'hours ago' or 'hour ago' or 'minutes ago' or 'minute ago' in time_stamp
 
                 if (time_filter and ('United+States' in country_location and 'United States' in location) or
                             time_filter and ('United+Kingdom' in country_location and 'United Kingdom' in location)):
@@ -157,13 +150,12 @@ async def scrape_jobs(start_url):
                         "Location":location.split('•')[-2].strip() if location else "None",
                         "Company Name":company_name,
                         "Platform URL":platform_url,
-                        "Website":''
-
                     }
 
-                    if not any(data.get("Google URLv") == opportunity_data["Google URL"] and data.get('Platform URL') == opportunity_data["Platform URL"] for data in jobs_data):
+                    if opportunity_data not in jobs_data:
                         jobs_data.append(opportunity_data)
-                        print(f"Scraped: {opportunity_data['Location']}")
+                        url_count += 1
+                        print(f"Scraped:{opportunity_data['Title']}    <<------>>    {opportunity_data['Location']}")
 
             except Exception as e:
                 print(f'Error {e}')
